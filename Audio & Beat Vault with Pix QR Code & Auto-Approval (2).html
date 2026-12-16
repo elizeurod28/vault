@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>by.elcurse — Audio & Beat Vault</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              DEFAULT: '#8b5cf6',
+              hover: '#7c3aed',
+              soft: 'rgba(139, 92, 246, 0.14)'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(120, 120, 140, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(120, 120, 140, 0.55); }
+    .wave-bar { transition: height 0.15s ease, background-color 0.2s ease; }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 antialiased selection:bg-violet-600 selection:text-white transition-colors duration-200">
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-30 border-b border-zinc-200 dark:border-zinc-800/80 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg border border-zinc-300 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900" title="Menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <a href="?" id="brandHomeLink" class="flex items-center gap-2.5 group min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 flex items-center justify-center font-black text-white text-sm shadow-lg shadow-violet-950/40 shrink-0">
+              BE
+            </div>
+            <div class="truncate">
+              <div class="font-bold text-sm sm:text-base tracking-tight flex items-center gap-2">
+                <span>by.elcurse</span>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/25">VAULT</span>
+              </div>
+              <p class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">Audio & Beat Vault • vault-c0489</p>
+            </div>
+          </a>
+        </div>
+
+        <!-- Search -->
+        <div class="hidden md:flex items-center flex-1 max-w-md mx-4">
+          <div class="relative w-full">
+            <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input id="searchInput" type="search" placeholder="Buscar beats, pastas ou tags..." class="w-full pl-9 pr-3 py-2 text-sm rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 focus:outline-none placeholder:text-zinc-500" />
+          </div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2">
+          <button id="openPlansBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-200 hover:bg-violet-500/20 transition">
+            <span>Planos & Pix</span>
+          </button>
+          <button id="themeToggleBtn" class="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-600 dark:text-zinc-300" title="Alternar tema claro/escuro">
+            <svg id="sunIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg id="moonIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+
+          <div id="authArea" class="flex items-center gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Mobile search -->
+      <div class="md:hidden px-4 pb-3">
+        <div class="relative">
+          <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input id="mobileSearchInput" type="search" placeholder="Buscar beats ou pastas..." class="w-full pl-9 pr-3 py-2 text-sm rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 focus:outline-none" />
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 flex gap-6 pb-28">
+      <!-- Sidebar -->
+      <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 shrink-0 bg-white dark:bg-zinc-950 lg:bg-transparent border-r lg:border-r-0 border-zinc-200 dark:border-zinc-800 p-4 lg:p-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 overflow-y-auto">
+        <div class="space-y-5">
+          <!-- Plan & Quota Card -->
+          <div id="quotaCard" class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Seu Plano</span>
+              <span id="planBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700">Grátis</span>
+            </div>
+            <div>
+              <div class="flex items-baseline justify-between text-sm mb-1.5">
+                <span class="text-zinc-700 dark:text-zinc-300 font-medium">Áudios usados</span>
+                <span id="quotaText" class="font-bold text-violet-600 dark:text-violet-300">0 / 40</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+                <div id="quotaBar" class="h-full bg-gradient-to-r from-violet-500 to-fuchsia-500 transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <span id="quotaSubtext" class="text-[11px] text-zinc-500 dark:text-zinc-400">Modo Preview / Local</span>
+              <button id="sidebarPlansLink" class="text-xs font-semibold text-violet-600 dark:text-violet-400 hover:underline">Upgrade Pix →</button>
+            </div>
+          </div>
+
+          <!-- Primary Actions -->
+          <div class="grid grid-cols-2 gap-2">
+            <button id="openUploadBtn" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold shadow-lg shadow-violet-950/30 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              <span>Subir Beat</span>
+            </button>
+            <button id="openNewFolderBtn" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-100 text-sm font-semibold transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+              <span>Nova Pasta</span>
+            </button>
+          </div>
+
+          <!-- Navigation -->
+          <nav class="space-y-1">
+            <button data-nav="all" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium bg-violet-600/15 text-violet-700 dark:text-violet-300 border border-violet-500/25">
+              <span>Todos os Áudios</span>
+              <span id="countAll" class="text-xs px-2 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">0</span>
+            </button>
+            <button data-nav="loose" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900">
+              <span>Beats Soltos</span>
+              <span id="countLoose" class="text-xs px-2 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">0</span>
+            </button>
+            <button data-nav="public" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900">
+              <span>Públicos</span>
+              <span id="countPublic" class="text-xs px-2 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">0</span>
+            </button>
+            <button data-nav="private" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900">
+              <span>Privados</span>
+              <span id="countPrivate" class="text-xs px-2 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">0</span>
+            </button>
+          </nav>
+
+          <!-- Folders List -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Pastas</h2>
+              <span id="folderCountLabel" class="text-xs text-zinc-500">0</span>
+            </div>
+            <div id="sidebarFoldersList" class="space-y-1"></div>
+          </div>
+
+          <!-- Master Admin Trigger / Status -->
+          <div id="masterStatusBox" class="hidden rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-600 dark:text-amber-300 uppercase tracking-wider">Modo Master Ativo</span>
+              <button id="exitMasterBtn" class="text-[11px] text-amber-700 dark:text-amber-200/80 hover:underline">Sair</button>
+            </div>
+            <button id="openMasterPanelBtn" class="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold transition">
+              Abrir Painel Master (Planos, Asaas & Usuários)
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Mobile sidebar backdrop -->
+      <div id="sidebarBackdrop" class="fixed inset-0 z-30 bg-black/60 hidden lg:hidden"></div>
+
+      <!-- Content Area -->
+      <main class="flex-1 min-w-0 space-y-6">
+        <!-- Fallback / Environment Banner -->
+        <div id="envNoticeBanner" class="hidden rounded-2xl border border-violet-500/30 bg-violet-500/10 px-4 py-3 text-xs text-violet-800 dark:text-violet-200 flex items-center justify-between gap-3">
+          <span id="envNoticeText">Modo Demonstração ativo — conecte ao domínio Vercel com /api/create-pix e /api/check-pix para cobranças reais no Asaas.</span>
+          <button id="dismissEnvNoticeBtn" class="text-[11px] font-bold underline shrink-0">Fechar</button>
+        </div>
+
+        <!-- Header & View Controls -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-zinc-800/80">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 id="pageTitle" class="text-xl sm:text-2xl font-bold tracking-tight">Todos os Áudios</h1>
+              <span id="activeFolderBadge" class="hidden text-xs px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/25"></span>
+            </div>
+            <p id="pageSubtitle" class="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">Seu cofre de beats, demos e pastas sincronizado na nuvem.</p>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="shareViewBtn" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-xs font-semibold">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+              <span>Copiar Link</span>
+            </button>
+
+            <button id="editFolderBtn" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-xs font-semibold">
+              <span>Editar Pasta</span>
+            </button>
+
+            <select id="sortSelect" class="px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-medium focus:border-violet-500 focus:outline-none">
+              <option value="newest">Mais recentes</option>
+              <option value="oldest">Mais antigos</option>
+              <option value="title">Nome (A-Z)</option>
+              <option value="bpm">BPM (menor-maior)</option>
+            </select>
+
+            <div class="flex rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 p-0.5">
+              <button id="gridViewBtn" class="p-2 rounded-lg bg-white dark:bg-zinc-800 shadow-sm" title="Grade">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+              </button>
+              <button id="listViewBtn" class="p-2 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white" title="Lista">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Folders Grid -->
+        <section id="foldersSection" class="space-y-3 hidden">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-zinc-600 dark:text-zinc-300">Pastas</h2>
+          </div>
+          <div id="foldersContainer" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- Tracks Section -->
+        <section id="tracksSection" class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 id="tracksSectionTitle" class="text-sm font-semibold text-zinc-600 dark:text-zinc-300">Faixas</h2>
+            <span id="tracksCountLabel" class="text-xs text-zinc-500">0 faixas</span>
+          </div>
+          <div id="tracksContainer" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/40 p-10 text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-violet-500/10 text-violet-500 flex items-center justify-center mx-auto">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>
+          </div>
+          <h3 class="text-base font-bold">Nada por aqui ainda</h3>
+          <p id="emptyStateDesc" class="text-sm text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">Suba seu primeiro beat ou crie uma pasta para começar a organizar seu vault.</p>
+          <div class="pt-2 flex items-center justify-center gap-2">
+            <button id="emptyUploadBtn" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold">Subir Beat</button>
+            <button id="emptyFolderBtn" class="px-4 py-2 rounded-xl bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-sm font-semibold">Criar Pasta</button>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Bottom Audio Player -->
+    <div id="playerBar" class="fixed bottom-0 inset-x-0 z-30 border-t border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-lg">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex items-center gap-4">
+        <button id="playPauseBtn" disabled class="w-10 h-10 rounded-full bg-violet-600 disabled:bg-zinc-200 dark:disabled:bg-zinc-800 disabled:text-zinc-400 hover:bg-violet-500 text-white flex items-center justify-center shrink-0 transition">
+          <svg id="playIcon" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="pauseIcon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        </button>
+
+        <div class="min-w-0 w-44 sm:w-60">
+          <div id="playerTitle" class="text-sm font-semibold truncate">Nenhuma faixa selecionada</div>
+          <div id="playerMeta" class="text-xs text-zinc-500 dark:text-zinc-400 truncate">Selecione um beat para ouvir</div>
+        </div>
+
+        <div class="flex-1 flex flex-col gap-1 min-w-0">
+          <div id="waveformBars" class="hidden sm:flex items-end gap-0.5 h-6 cursor-pointer" title="Clique para avançar/voltar"></div>
+          <input id="seekSlider" type="range" min="0" max="100" value="0" step="0.1" disabled class="w-full accent-violet-500 cursor-pointer h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-lg" />
+          <div class="flex justify-between text-[11px] text-zinc-500 dark:text-zinc-400 font-mono">
+            <span id="currentTimeLabel">0:00</span>
+            <span id="durationLabel">0:00</span>
+          </div>
+        </div>
+
+        <div class="hidden md:flex items-center gap-2">
+          <span class="text-xs text-zinc-500 dark:text-zinc-400">Vol</span>
+          <input id="volumeSlider" type="range" min="0" max="1" step="0.02" value="0.85" class="w-20 accent-violet-500 cursor-pointer" />
+        </div>
+
+        <button id="playerShareBtn" disabled class="p-2 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 disabled:opacity-40" title="Copiar link da faixa">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+        </button>
+
+        <a id="playerDownloadBtn" href="#" download class="p-2 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 hidden" title="Baixar áudio">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
+        </a>
+      </div>
+      <audio id="audioElement" preload="metadata"></audio>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- MODAL BACKDROP & CONTAINER -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div id="modalCard" class="w-full max-w-lg rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between shrink-0">
+        <h3 id="modalTitle" class="font-bold text-base">Modal</h3>
+        <button id="closeModalBtn" class="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modalBody" class="p-5 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      GoogleAuthProvider,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      getDocs,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. CONFIGURATION & CONSTANTS
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDMzccRwJpeZm8hT3EgX0YFHVYgHWW7fhc",
+      authDomain: "vault-c0489.firebaseapp.com",
+      projectId: "vault-c0489",
+      storageBucket: "vault-c0489.firebasestorage.app",
+      messagingSenderId: "672427878653",
+      appId: "1:672427878653:web:ef7d0eadad4dd01f11b694",
+      measurementId: "G-2162Y4X6DJ"
+    };
+
+    const CLOUDINARY_CLOUD_NAME = "duvpcwzjk";
+    const CLOUDINARY_UPLOAD_PRESET = "vaulttt";
+
+    const DEFAULT_PLAN_CONFIG = {
+      free: 40,
+      one_time: 70,
+      recurring: 300,
+      freePrice: "Grátis",
+      oneTimePrice: "R$ 0,01",
+      recurringPrice: "R$ 0,10",
+      oneTimeBrlAmount: "0.01",
+      recurringBrlAmount: "0.10",
+      apiBaseUrl: "",
+      pixNote: "Informe seu CPF/CNPJ, gere o QR Code oficial do Asaas e pague no app do seu banco. A liberação é automática somente após confirmação real do pagamento."
+    };
+
+    const PLAN_LABELS = {
+      free: "Grátis",
+      one_time: "Pagamento Único",
+      recurring: "Recorrente"
+    };
+
+    // =========================================================================
+    // 2. DOM HELPERS & APPLICATION STATE
+    // =========================================================================
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      firebaseReady: false,
+      demoMode: false,
+      user: null,
+      userProfile: {
+        uid: "demo-user",
+        email: "produtor@vault.demo",
+        displayName: "Produtor Demo",
+        plan: "free",
+        audioLimit: 40,
+        status: "active",
+        cpfCnpj: ""
+      },
+      planConfig: { ...DEFAULT_PLAN_CONFIG },
+      folders: [],
+      tracks: [],
+      allUsersAdmin: [],
+      navFilter: "all", // all | loose | public | private | folder:<id>
+      searchQuery: "",
+      sortBy: "newest",
+      viewMode: "grid",
+      currentTrack: null,
+      isPlaying: false,
+      masterMode: new URLSearchParams(window.location.search).get("admin") === "1"
+    };
+
+    let app = null;
+    let auth = null;
+    let db = null;
+    let unsubFolders = null;
+    let unsubTracks = null;
+
+    // Seed sample tracks for immediate preview usability when logged out / demo mode
+    function getSampleData() {
+      return {
+        folders: [
+          {
+            id: "demo-folder-1",
+            name: "Trap & Dark Melodies",
+            description: "Beats prontos para artistas e pacotes exclusivos",
+            visibility: "public",
+            ownerId: "demo-user",
+            createdAt: { seconds: Math.floor(Date.now() / 1000) - 86400 }
+          },
+          {
+            id: "demo-folder-2",
+            name: "Demos Privadas 2026",
+            description: "Ideias em andamento e stems",
+            visibility: "private",
+            ownerId: "demo-user",
+            createdAt: { seconds: Math.floor(Date.now() / 1000) - 43200 }
+          }
+        ],
+        tracks: [
+          {
+            id: "demo-track-1",
+            title: "Midnight Phantom (142 BPM)",
+            bpm: 142,
+            musicalKey: "F#m",
+            tags: ["trap", "dark", "808"],
+            folderId: "demo-folder-1",
+            visibility: "public",
+            ownerId: "demo-user",
+            ownerName: "by.elcurse",
+            audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+            createdAt: { seconds: Math.floor(Date.now() / 1000) - 7200 }
+          },
+          {
+            id: "demo-track-2",
+            title: "Velvet Skyline (96 BPM)",
+            bpm: 96,
+            musicalKey: "Cm",
+            tags: ["rnb", "soul", "chill"],
+            folderId: "",
+            visibility: "public",
+            ownerId: "demo-user",
+            ownerName: "by.elcurse",
+            audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+            createdAt: { seconds: Math.floor(Date.now() / 1000) - 3600 }
+          }
+        ]
+      };
+    }
+
+    // =========================================================================
+    // 3. TOASTS, CLIPBOARD & MODAL ENGINE
+    // =========================================================================
+    function showToast(message, type = "info") {
+      const colors = {
+        info: "border-zinc-700 bg-zinc-900 text-zinc-100",
+        success: "border-emerald-500/40 bg-emerald-950/95 text-emerald-100",
+        warning: "border-amber-500/40 bg-amber-950/95 text-amber-100",
+        error: "border-rose-500/40 bg-rose-950/95 text-rose-100"
+      };
+      const el = document.createElement("div");
+      el.className = `px-4 py-3 rounded-2xl border shadow-xl text-xs font-medium transition-all duration-200 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      $("toastContainer").appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 220);
+      }, 4200);
+    }
+
+    function copyTextSafe(text, successMsg = "Copiado para a área de transferência!") {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg, "success");
+      } catch (_) {
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(successMsg, "success"),
+            () => showToast("Não foi possível copiar automaticamente.", "warning")
+          );
+        } else {
+          showToast("Não foi possível copiar automaticamente.", "warning");
+        }
+      } finally {
+        ta.remove();
+      }
+    }
+
+    let activeModalCleanup = null;
+
+    function openModal(title, renderFn) {
+      if (typeof activeModalCleanup === "function") {
+        activeModalCleanup();
+        activeModalCleanup = null;
+      }
+      $("modalTitle").textContent = title;
+      $("modalBody").innerHTML = "";
+      const cleanup = renderFn($("modalBody"));
+      if (typeof cleanup === "function") {
+        activeModalCleanup = cleanup;
+      }
+      $("modalBackdrop").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      if (typeof activeModalCleanup === "function") {
+        activeModalCleanup();
+        activeModalCleanup = null;
+      }
+      $("modalBackdrop").classList.add("hidden");
+      $("modalBody").innerHTML = "";
+    }
+
+    $("closeModalBtn").addEventListener("click", closeModal);
+    $("modalBackdrop").addEventListener("click", (e) => {
+      if (e.target === $("modalBackdrop")) closeModal();
+    });
+
+    function parseAmountNumber(raw) {
+      if (raw === null || raw === undefined) return 0;
+      const cleaned = String(raw)
+        .replace(/[^\d.,]/g, "")
+        .replace(",", ".");
+      const num = Number(cleaned);
+      if (Number.isNaN(num) || num <= 0) return 0;
+      return Number(num.toFixed(2));
+    }
+
+    function getApiEndpoint(path) {
+      const base = String(state.planConfig.apiBaseUrl || "").trim().replace(/\/+$/, "");
+      return base ? `${base}${path}` : path;
+    }
+
+    function renderQrCodeInto(containerEl, payload, encodedImage = "") {
+      containerEl.innerHTML = "";
+      if (encodedImage) {
+        const img = document.createElement("img");
+        img.src = encodedImage.startsWith("data:") ? encodedImage : `data:image/png;base64,${encodedImage}`;
+        img.alt = "QR Code Pix Asaas";
+        img.className = "w-48 h-48 object-contain rounded-lg";
+        containerEl.appendChild(img);
+        return;
+      }
+      if (!payload) {
+        containerEl.innerHTML = `<div class="text-xs text-zinc-500 text-center p-4">Aguardando geração do QR Code Pix...</div>`;
+        return;
+      }
+      if (typeof window.QRCode === "function") {
+        new window.QRCode(containerEl, {
+          text: payload,
+          width: 184,
+          height: 184,
+          colorDark: "#09090b",
+          colorLight: "#ffffff",
+          correctLevel: window.QRCode.CorrectLevel.M
+        });
+      } else {
+        containerEl.innerHTML = `<div class="text-xs text-amber-600 p-3 text-center">Use o código Pix Copia e Cola abaixo.</div>`;
+      }
+    }
+
+    // =========================================================================
+    // 4. FIREBASE INITIALIZATION & PROFILE SYNC
+    // =========================================================================
+    function initFirebaseSafe() {
+      try {
+        const hasPlaceholder =
+          !firebaseConfig.apiKey ||
+          firebaseConfig.apiKey.includes("YOUR_") ||
+          !firebaseConfig.projectId;
+        if (hasPlaceholder) {
+          throw new Error("Configuração do Firebase ausente ou placeholder.");
+        }
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        state.firebaseReady = true;
+      } catch (err) {
+        state.firebaseReady = false;
+        state.demoMode = true;
+        const sample = getSampleData();
+        state.folders = sample.folders;
+        state.tracks = sample.tracks;
+        $("envNoticeBanner").classList.remove("hidden");
+        $("envNoticeText").textContent = "Modo Preview/Offline ativo: " + err.message;
+      }
+    }
+
+    function getEffectiveLimit(profile) {
+      if (!profile) return state.planConfig.free || 40;
+      if (typeof profile.audioLimit === "number" && profile.audioLimit > 0) {
+        return profile.audioLimit;
+      }
+      const p = profile.plan || "free";
+      return state.planConfig[p] ?? DEFAULT_PLAN_CONFIG[p] ?? 40;
+    }
+
+    function getUserTrackCount() {
+      const uid = state.user?.uid || "demo-user";
+      return state.tracks.filter((t) => t.ownerId === uid).length;
+    }
+
+    async function loadPlanConfig() {
+      if (!state.firebaseReady || !db) {
+        renderQuotaCard();
+        return;
+      }
+      try {
+        const snap = await getDoc(doc(db, "config", "plans"));
+        if (snap.exists()) {
+          const d = snap.data();
+          state.planConfig = {
+            free: Number(d.free ?? DEFAULT_PLAN_CONFIG.free),
+            one_time: Number(d.one_time ?? DEFAULT_PLAN_CONFIG.one_time),
+            recurring: Number(d.recurring ?? DEFAULT_PLAN_CONFIG.recurring),
+            freePrice: d.freePrice ?? DEFAULT_PLAN_CONFIG.freePrice,
+            oneTimePrice: d.oneTimePrice ?? DEFAULT_PLAN_CONFIG.oneTimePrice,
+            recurringPrice: d.recurringPrice ?? DEFAULT_PLAN_CONFIG.recurringPrice,
+            oneTimeBrlAmount: d.oneTimeBrlAmount ?? DEFAULT_PLAN_CONFIG.oneTimeBrlAmount,
+            recurringBrlAmount: d.recurringBrlAmount ?? DEFAULT_PLAN_CONFIG.recurringBrlAmount,
+            apiBaseUrl: d.apiBaseUrl ?? DEFAULT_PLAN_CONFIG.apiBaseUrl,
+            pixNote: d.pixNote ?? DEFAULT_PLAN_CONFIG.pixNote
+          };
+        }
+      } catch (_) {}
+      renderQuotaCard();
+    }
+
+    async function ensureUserProfile(firebaseUser) {
+      if (!firebaseUser) return;
+      if (!state.firebaseReady || !db) {
+        state.userProfile = {
+          uid: firebaseUser.uid,
+          email: firebaseUser.email,
+          displayName: firebaseUser.displayName || firebaseUser.email?.split("@")[0] || "Produtor",
+          plan: "free",
+          audioLimit: state.planConfig.free,
+          status: "active",
+          cpfCnpj: ""
+        };
+        renderQuotaCard();
+        return;
+      }
+      const userRef = doc(db, "users", firebaseUser.uid);
+      try {
+        const snap = await getDoc(userRef);
+        if (!snap.exists()) {
+          const initial = {
+            uid: firebaseUser.uid,
+            email: firebaseUser.email || "",
+            displayName: firebaseUser.displayName || firebaseUser.email?.split("@")[0] || "Produtor",
+            plan: "free",
+            audioLimit: state.planConfig.free || 40,
+            status: "active",
+            createdAt: serverTimestamp()
+          };
+          await setDoc(userRef, initial);
+          state.userProfile = initial;
+        } else {
+          state.userProfile = { uid: firebaseUser.uid, ...snap.data() };
+        }
+      } catch (_) {
+        state.userProfile = {
+          uid: firebaseUser.uid,
+          email: firebaseUser.email || "",
+          displayName: firebaseUser.displayName || "Produtor",
+          plan: "free",
+          audioLimit: state.planConfig.free || 40,
+          status: "active"
+        };
+      }
+      renderQuotaCard();
+    }
+
+    function bindRealtimeData() {
+      if (unsubFolders) { unsubFolders(); unsubFolders = null; }
+      if (unsubTracks) { unsubTracks(); unsubTracks = null; }
+
+      if (!state.firebaseReady || !db) {
+        const sample = getSampleData();
+        state.folders = sample.folders;
+        state.tracks = sample.tracks;
+        renderAll();
+        return;
+      }
+
+      unsubFolders = onSnapshot(
+        collection(db, "folders"),
+        (snap) => {
+          state.folders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderAll();
+        },
+        () => {
+          const sample = getSampleData();
+          if (!state.folders.length) state.folders = sample.folders;
+          renderAll();
+        }
+      );
+
+      unsubTracks = onSnapshot(
+        collection(db, "tracks"),
+        (snap) => {
+          state.tracks = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderAll();
+        },
+        () => {
+          const sample = getSampleData();
+          if (!state.tracks.length) state.tracks = sample.tracks;
+          renderAll();
+        }
+      );
+    }
+
+    // =========================================================================
+    // 5. AUTHENTICATION UI & FLOWS
+    // =========================================================================
+    function renderAuthArea() {
+      const area = $("authArea");
+      if (state.user) {
+        const name = state.user.displayName || state.user.email?.split("@")[0] || "Conta";
+        area.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="hidden sm:inline text-xs font-medium text-zinc-600 dark:text-zinc-300 max-w-[130px] truncate">${name}</span>
+            <button id="logoutBtn" class="px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-xs font-semibold">Sair</button>
+          </div>
+        `;
+        $("logoutBtn").addEventListener("click", async () => {
+          if (auth) await signOut(auth);
+          state.user = null;
+          renderAuthArea();
+          renderQuotaCard();
+          showToast("Sessão encerrada.", "info");
+        });
+      } else {
+        area.innerHTML = `
+          <button id="loginBtn" class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold shadow-sm transition">
+            Entrar
+          </button>
+        `;
+        $("loginBtn").addEventListener("click", openAuthModal);
+      }
+    }
+
+    function openAuthModal() {
+      if (!state.firebaseReady || !auth) {
+        showToast("Autenticação indisponível no modo preview offline.", "warning");
+        return;
+      }
+      openModal("Entrar no Beat Vault", (body) => {
+        body.innerHTML = `
+          <div class="space-y-4">
+            <button id="googleSignInBtn" type="button" class="w-full py-2.5 px-4 rounded-xl border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm font-semibold flex items-center justify-center gap-2 transition">
+              <span>Continuar com Google</span>
+            </button>
+
+            <div class="relative flex py-1 items-center">
+              <div class="flex-grow border-t border-zinc-200 dark:border-zinc-800"></div>
+              <span class="flex-shrink mx-3 text-[11px] uppercase text-zinc-400">ou com e-mail</span>
+              <div class="flex-grow border-t border-zinc-200 dark:border-zinc-800"></div>
+            </div>
+
+            <form id="emailAuthForm" class="space-y-3">
+              <div>
+                <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Nome artístico (para cadastro)</label>
+                <input id="authNameInput" type="text" placeholder="Ex: Prod. Elizeu" class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">E-mail</label>
+                <input id="authEmailInput" type="email" required placeholder="voce@email.com" class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Senha</label>
+                <input id="authPassInput" type="password" required minlength="6" placeholder="Mínimo 6 caracteres" class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm" />
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="submit" data-mode="login" class="py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold">Entrar</button>
+                <button type="button" id="registerEmailBtn" class="py-2.5 rounded-xl bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-xs font-bold">Criar Conta</button>
+              </div>
+            </form>
+          </div>
+        `;
+
+        body.querySelector("#googleSignInBtn").addEventListener("click", async () => {
+          const provider = new GoogleAuthProvider();
+          try {
+            await signInWithPopup(auth, provider);
+            closeModal();
+            showToast("Login com Google realizado!", "success");
+          } catch (err) {
+            if (err.code === "auth/popup-blocked" || err.code === "auth/cancelled-popup-request") {
+              await signInWithRedirect(auth, provider);
+            } else {
+              showToast("Erro no login Google: " + err.message, "error");
+            }
+          }
+        });
+
+        body.querySelector("#emailAuthForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const email = body.querySelector("#authEmailInput").value.trim();
+          const pass = body.querySelector("#authPassInput").value;
+          try {
+            await signInWithEmailAndPassword(auth, email, pass);
+            closeModal();
+            showToast("Bem-vindo de volta!", "success");
+          } catch (err) {
+            showToast("Erro ao entrar: " + err.message, "error");
+          }
+        });
+
+        body.querySelector("#registerEmailBtn").addEventListener("click", async () => {
+          const name = body.querySelector("#authNameInput").value.trim();
+          const email = body.querySelector("#authEmailInput").value.trim();
+          const pass = body.querySelector("#authPassInput").value;
+          if (!email || pass.length < 6) {
+            showToast("Preencha e-mail válido e senha com ao menos 6 caracteres.", "warning");
+            return;
+          }
+          try {
+            const cred = await createUserWithEmailAndPassword(auth, email, pass);
+            if (name) {
+              await updateProfile(cred.user, { displayName: name });
+            }
+            await ensureUserProfile(cred.user);
+            closeModal();
+            showToast("Conta criada com sucesso!", "success");
+          } catch (err) {
+            showToast("Erro ao criar conta: " + err.message, "error");
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // 6. REAL ASAAS PIX UPGRADE MODAL (VERIFIED POLLING ONLY)
+    // =========================================================================
+    async function openPlansModal(warningMessage = "") {
+      await loadPlanConfig();
+      const cfg = state.planConfig;
+      const currentPlan = state.userProfile?.plan || "free";
+
+      openModal("Planos & Pix Automático (Verificado via Asaas)", (body) => {
+        body.innerHTML = `
+          ${warningMessage ? `<div class="p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-200 text-xs font-medium">${warningMessage}</div>` : ""}
+
+          <div class="grid grid-cols-1 gap-3">
+            <!-- Free -->
+            <div class="p-4 rounded-2xl border ${currentPlan === "free" ? "border-violet-500 bg-violet-500/10" : "border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60"}">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="font-bold text-sm">Grátis</span>
+                  <span class="ml-2 text-xs font-semibold text-zinc-500 dark:text-zinc-400">• ${cfg.freePrice}</span>
+                </div>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800">${cfg.free} áudios</span>
+              </div>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Ideal para começar, criar pastas e organizar seus beats sem custo.</p>
+            </div>
+
+            <!-- One-time -->
+            <div class="p-4 rounded-2xl border ${currentPlan === "one_time" ? "border-violet-500 bg-violet-500/10" : "border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60"} space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="font-bold text-sm">Pagamento Único</span>
+                  <span class="ml-2 text-xs font-bold text-emerald-600 dark:text-emerald-300">• ${cfg.oneTimePrice}</span>
+                </div>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${cfg.one_time} áudios</span>
+              </div>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400">Pague uma vez e aumente seu limite de faixas no vault sem mensalidade.</p>
+              ${currentPlan !== "one_time" ? `<button type="button" data-select-plan="one_time" class="select-pix-plan-btn w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">Escolher Pagamento Único — ${cfg.oneTimePrice} (${cfg.one_time} áudios)</button>` : `<span class="inline-block text-[11px] font-semibold text-violet-500">Plano atual ativo</span>`}
+            </div>
+
+            <!-- Recurring -->
+            <div class="p-4 rounded-2xl border ${currentPlan === "recurring" ? "border-violet-500 bg-violet-500/10" : "border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60"} space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="font-bold text-sm">Recorrente</span>
+                  <span class="ml-2 text-xs font-bold text-violet-600 dark:text-violet-300">• ${cfg.recurringPrice}</span>
+                </div>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-violet-500/20 text-violet-700 dark:text-violet-200">${cfg.recurring} áudios</span>
+              </div>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400">Fôlego alto contínuo para quem sobe beats e projetos com frequência.</p>
+              ${currentPlan !== "recurring" ? `<button type="button" data-select-plan="recurring" class="select-pix-plan-btn w-full py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition">Escolher Recorrente — ${cfg.recurringPrice} (${cfg.recurring} áudios)</button>` : `<span class="inline-block text-[11px] font-semibold text-violet-500">Plano atual ativo</span>`}
+            </div>
+          </div>
+
+          <!-- Step 1: Payer CPF/CNPJ to create real Asaas Pix charge -->
+          <div id="pixCpfStepBox" class="hidden p-4 rounded-2xl border border-violet-500/40 bg-zinc-50 dark:bg-zinc-950 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h4 id="pixStepTitle" class="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-300">Gerar Cobrança Pix</h4>
+              <span id="pixStepPrice" class="text-xs font-bold text-emerald-600 dark:text-emerald-300"></span>
+            </div>
+            <div>
+              <label class="block text-[11px] text-zinc-500 dark:text-zinc-400 mb-1">CPF ou CNPJ do pagador (obrigatório pelo Banco Central / Asaas)</label>
+              <input id="pixCpfInput" type="text" inputmode="numeric" maxlength="18" placeholder="000.000.000-00" value="${state.userProfile?.cpfCnpj || ""}" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 text-sm font-mono" />
+            </div>
+            <button type="button" id="generateAsaasPixBtn" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition">
+              Gerar QR Code Pix Oficial
+            </button>
+          </div>
+
+          <!-- Step 2: Live Asaas QR Code + Verified Polling -->
+          <div id="pixCheckoutBox" class="hidden p-4 rounded-2xl border border-emerald-500/40 bg-zinc-50 dark:bg-zinc-950 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h4 id="pixCheckoutTitle" class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-300">Aguardando Pagamento Pix</h4>
+              <span id="pixCheckoutPrice" class="text-xs font-bold text-emerald-600 dark:text-emerald-300"></span>
+            </div>
+
+            <div class="flex flex-col items-center justify-center gap-2 p-3 rounded-2xl bg-white text-zinc-950 border border-zinc-200">
+              <div id="pixQrCanvas" class="flex items-center justify-center min-h-[184px] min-w-[184px]"></div>
+              <span id="pixQrAmountCaption" class="text-[11px] font-bold text-zinc-700"></span>
+            </div>
+
+            <div class="space-y-1">
+              <label class="block text-[11px] text-zinc-500 dark:text-zinc-400">Pix Copia e Cola (Oficial Asaas)</label>
+              <div class="flex gap-2">
+                <input id="pixBrcodeDisplay" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 text-[11px] font-mono truncate" />
+                <button type="button" id="copyBrcodeBtn" class="px-3 py-2 rounded-xl bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-xs font-semibold shrink-0">Copiar</button>
+              </div>
+            </div>
+
+            <div id="pixLiveStatusBanner" class="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs flex items-center justify-between gap-2">
+              <span id="pixLiveStatusText">Verificando pagamento automaticamente a cada 4s...</span>
+              <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping shrink-0"></span>
+            </div>
+
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">${cfg.pixNote || DEFAULT_PLAN_CONFIG.pixNote}</p>
+
+            <button type="button" id="checkPixNowBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+              Verificar pagamento agora
+            </button>
+          </div>
+        `;
+
+        let chosenPlan = null;
+        let activePaymentId = null;
+        let currentPayload = "";
+        let pollTimer = null;
+        let isChecking = false;
+
+        const stopPolling = () => {
+          if (pollTimer) {
+            clearInterval(pollTimer);
+            pollTimer = null;
+          }
+        };
+
+        const cpfStepBox = body.querySelector("#pixCpfStepBox");
+        const checkoutBox = body.querySelector("#pixCheckoutBox");
+
+        body.querySelectorAll(".select-pix-plan-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (!state.user && state.firebaseReady) {
+              closeModal();
+              showToast("Faça login primeiro para assinar um plano.", "warning");
+              openAuthModal();
+              return;
+            }
+            stopPolling();
+            activePaymentId = null;
+            chosenPlan = btn.dataset.selectPlan;
+            const isOne = chosenPlan === "one_time";
+            const priceLabel = isOne ? cfg.oneTimePrice : cfg.recurringPrice;
+            const limitVal = isOne ? cfg.one_time : cfg.recurring;
+
+            body.querySelector("#pixStepTitle").textContent = `Plano ${isOne ? "Pagamento Único" : "Recorrente"} (${limitVal} áudios)`;
+            body.querySelector("#pixStepPrice").textContent = priceLabel;
+            checkoutBox.classList.add("hidden");
+            cpfStepBox.classList.remove("hidden");
+            cpfStepBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          });
+        });
+
+        async function verifyPaymentStatus(manualTrigger = false) {
+          if (!activePaymentId || !chosenPlan || isChecking) return;
+          isChecking = true;
+          const checkBtn = body.querySelector("#checkPixNowBtn");
+          if (manualTrigger && checkBtn) {
+            checkBtn.disabled = true;
+            checkBtn.textContent = "Consultando banco / Asaas...";
+          }
+
+          try {
+            const uid = state.user?.uid || "demo-user";
+            const res = await fetch(getApiEndpoint("/api/check-pix"), {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                paymentId: activePaymentId,
+                uid,
+                plan: chosenPlan
+              })
+            });
+            const data = await res.json();
+
+            if (!res.ok) {
+              if (manualTrigger) {
+                showToast(data.error || "Não foi possível consultar o status agora.", "error");
+              }
+              return;
+            }
+
+            if (data.paid === true) {
+              stopPolling();
+              if (state.user) {
+                await ensureUserProfile(state.user);
+              } else {
+                const limitVal = data.audioLimit || (chosenPlan === "recurring" ? cfg.recurring : cfg.one_time);
+                state.userProfile = { ...state.userProfile, plan: chosenPlan, audioLimit: limitVal };
+                renderQuotaCard();
+              }
+              const unlockedLimit = data.audioLimit || getEffectiveLimit(state.userProfile);
+              closeModal();
+              showToast(`Pagamento confirmado! Plano ${PLAN_LABELS[chosenPlan]} ativo com ${unlockedLimit} áudios.`, "success");
+              return;
+            }
+
+            const statusTextEl = body.querySelector("#pixLiveStatusText");
+            if (statusTextEl) {
+              statusTextEl.textContent = `Status no Asaas: ${data.status || "PENDING"} — aguardando compensação do Pix...`;
+            }
+            if (manualTrigger) {
+              showToast("O Pix ainda consta como pendente no Asaas. Assim que o banco confirmar, ele libera automaticamente.", "warning");
+            }
+          } catch (err) {
+            if (manualTrigger) {
+              showToast("Endpoint /api/check-pix ainda não implantado neste host (" + err.message + ").", "warning");
+            }
+          } finally {
+            isChecking = false;
+            if (manualTrigger && checkBtn) {
+              checkBtn.disabled = false;
+              checkBtn.textContent = "Verificar pagamento agora";
+            }
+          }
+        }
+
+        body.querySelector("#generateAsaasPixBtn").addEventListener("click", async () => {
+          if (!chosenPlan) return;
+          const cleanCpf = body.querySelector("#pixCpfInput").value.replace(/\D/g, "");
+          if (cleanCpf.length !== 11 && cleanCpf.length !== 14) {
+            showToast("Digite um CPF (11 dígitos) ou CNPJ (14 dígitos) válido.", "warning");
+            return;
+          }
+
+          const genBtn = body.querySelector("#generateAsaasPixBtn");
+          genBtn.disabled = true;
+          genBtn.textContent = "Gerando QR Code Pix no Asaas...";
+
+          const isOne = chosenPlan === "one_time";
+          const amountNum = parseAmountNumber(isOne ? cfg.oneTimeBrlAmount : cfg.recurringBrlAmount) || (isOne ? 0.01 : 0.10);
+          const priceLabel = isOne ? cfg.oneTimePrice : cfg.recurringPrice;
+          const limitVal = isOne ? cfg.one_time : cfg.recurring;
+          const uid = state.user?.uid || "demo-user";
+          const email = state.user?.email || "cliente@vault.app";
+          const displayName = state.user?.displayName || email.split("@")[0] || "Produtor";
+
+          try {
+            if (state.firebaseReady && db && state.user) {
+              setDoc(doc(db, "users", state.user.uid), { cpfCnpj: cleanCpf }, { merge: true }).catch(() => {});
+            }
+            if (state.userProfile) state.userProfile.cpfCnpj = cleanCpf;
+
+            const res = await fetch(getApiEndpoint("/api/create-pix"), {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                uid,
+                email,
+                displayName,
+                cpfCnpj: cleanCpf,
+                plan: chosenPlan,
+                amount: amountNum
+              })
+            });
+
+            if (!res.ok) {
+              let errMsg = `Erro HTTP ${res.status} ao chamar /api/create-pix.`;
+              try {
+                const errJson = await res.json();
+                if (errJson?.error) errMsg = errJson.error;
+              } catch (_) {}
+              throw new Error(errMsg);
+            }
+
+            const data = await res.json();
+            if (!data.paymentId || !data.payload) {
+              throw new Error(data.error || "Resposta inválida de /api/create-pix.");
+            }
+
+            activePaymentId = data.paymentId;
+            currentPayload = data.payload;
+
+            body.querySelector("#pixCheckoutTitle").textContent = `QR Pix — ${isOne ? "Pagamento Único" : "Recorrente"} (${limitVal} áudios)`;
+            body.querySelector("#pixCheckoutPrice").textContent = `${priceLabel} (R$ ${amountNum.toFixed(2).replace(".", ",")})`;
+            body.querySelector("#pixQrAmountCaption").textContent = `R$ ${amountNum.toFixed(2).replace(".", ",")} • ID ${activePaymentId}`;
+            body.querySelector("#pixBrcodeDisplay").value = currentPayload;
+            renderQrCodeInto(body.querySelector("#pixQrCanvas"), currentPayload, data.encodedImage || "");
+
+            cpfStepBox.classList.add("hidden");
+            checkoutBox.classList.remove("hidden");
+            checkoutBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+            stopPolling();
+            pollTimer = setInterval(() => verifyPaymentStatus(false), 4000);
+          } catch (err) {
+            showToast(err.message || "Suba /api/create-pix na Vercel para gerar o QR Code oficial do Asaas.", "warning");
+          } finally {
+            genBtn.disabled = false;
+            genBtn.textContent = "Gerar QR Code Pix Oficial";
+          }
+        });
+
+        body.querySelector("#copyBrcodeBtn").addEventListener("click", () => {
+          if (!currentPayload) return;
+          copyTextSafe(currentPayload, "Pix Copia e Cola copiado!");
+        });
+
+        body.querySelector("#checkPixNowBtn").addEventListener("click", () => {
+          verifyPaymentStatus(true);
+        });
+
+        return stopPolling;
+      });
+    }
+
+    $("openPlansBtn").addEventListener("click", () => openPlansModal());
+    $("sidebarPlansLink").addEventListener("click", () => openPlansModal());
+
+    // =========================================================================
+    // 7. MASTER ADMIN PANEL (?admin=1 or Ctrl+Shift+A)
+    // =========================================================================
+    function syncMasterModeUI() {
+      if (state.masterMode) {
+        $("masterStatusBox").classList.remove("hidden");
+      } else {
+        $("masterStatusBox").classList.add("hidden");
+      }
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        state.masterMode = !state.masterMode;
+        syncMasterModeUI();
+        if (state.masterMode) {
+          openMasterPanel();
+        } else {
+          showToast("Modo Master desativado.", "info");
+        }
+      }
+    });
+
+    $("exitMasterBtn").addEventListener("click", () => {
+      state.masterMode = false;
+      syncMasterModeUI();
+      showToast("Modo Master encerrado.", "info");
+    });
+
+    async function loadAdminUsers() {
+      if (!state.firebaseReady || !db) {
+        state.allUsersAdmin = [state.userProfile];
+        return;
+      }
+      try {
+        const snap = await getDocs(collection(db, "users"));
+        state.allUsersAdmin = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      } catch (err) {
+        showToast("Não foi possível carregar usuários: " + err.message, "error");
+      }
+    }
+
+    async function openMasterPanel() {
+      await loadPlanConfig();
+      await loadAdminUsers();
+      const cfg = state.planConfig;
+
+      openModal("Painel Master — Planos, Valores Asaas & Usuários", (body) => {
+        body.innerHTML = `
+          <div class="space-y-5">
+            <div class="p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/70 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-300">Planos & Cobrança Pix (Asaas)</h4>
+                <span class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-300">Validação real via API</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[11px] text-zinc-500 dark:text-zinc-400 mb-1">Limite Grátis</label>
+                  <input id="cfgFreeLimit" type="number" min="1" value="${cfg.free}" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-zinc-500 dark:text-zinc-400 mb-1">Limite Pag. Único</label>
+                  <input id="cfgOneTimeLimit" type="number" min="1" value="${cfg.one_time}" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-zinc-500 dark:text-zinc-400 mb-1">Limite Recorrente</label>
+                  <input id="cfgRecurringLimit" type="number" min="1" value="${cfg.recurring}" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] text-zinc-500 dark:text-zinc-400 mb-1">Rótulo Preço Pag. Único</label>
+                  <input id="cfgOneTimePrice" type="text" value="${cfg.oneTimePrice}" placeholder="Ex: R$ 0,01 ou R$ 5,00" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-zinc-500 dark:text-zinc-400 mb-1">Rótulo Preço Recorrente</label>
+                  <input id="cfgRecurringPrice" type="text" value="${cfg.recurringPrice}" placeholder="Ex: R$ 0,10 ou R$ 14,90/mês" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] text-zinc-500 dark:text-zinc-400 mb-1">Valor Cobrado Asaas Único (R$)</label>
+                  <input id="cfgOneTimeBrl" type="text" value="${cfg.oneTimeBrlAmount}" placeholder="0.01" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-zinc-500 dark:text-zinc-400 mb-1">Valor Cobrado Asaas Recorrente (R$)</label>
+                  <input id="cfgRecurringBrl" type="text" value="${cfg.recurringBrlAmount}" placeholder="0.10" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] text-zinc-500 dark:text-zinc-400 mb-1">URL Base da API (opcional — deixe vazio se /api estiver no mesmo domínio Vercel)</label>
+                <input id="cfgApiBaseUrl" type="text" value="${cfg.apiBaseUrl || ""}" placeholder="Ex: https://seu-projeto.vercel.app" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] text-zinc-500 dark:text-zinc-400 mb-1">Instrução exibida no modal Pix</label>
+                <input id="cfgPixNote" type="text" value="${cfg.pixNote}" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs" />
+              </div>
+
+              <button id="savePlanConfigBtn" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold">Salvar Configurações de Planos & Asaas</button>
+            </div>
+
+            <!-- Registered Users -->
+            <div class="space-y-2.5">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Contas Cadastradas (${state.allUsersAdmin.length})</h4>
+              <div id="adminUsersList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        `;
+
+        body.querySelector("#savePlanConfigBtn").addEventListener("click", async () => {
+          const nextCfg = {
+            free: Math.max(1, Number(body.querySelector("#cfgFreeLimit").value) || 40),
+            one_time: Math.max(1, Number(body.querySelector("#cfgOneTimeLimit").value) || 70),
+            recurring: Math.max(1, Number(body.querySelector("#cfgRecurringLimit").value) || 300),
+            freePrice: "Grátis",
+            oneTimePrice: body.querySelector("#cfgOneTimePrice").value.trim() || "R$ 0,01",
+            recurringPrice: body.querySelector("#cfgRecurringPrice").value.trim() || "R$ 0,10",
+            oneTimeBrlAmount: body.querySelector("#cfgOneTimeBrl").value.trim() || "0.01",
+            recurringBrlAmount: body.querySelector("#cfgRecurringBrl").value.trim() || "0.10",
+            apiBaseUrl: body.querySelector("#cfgApiBaseUrl").value.trim(),
+            pixNote: body.querySelector("#cfgPixNote").value.trim() || DEFAULT_PLAN_CONFIG.pixNote
+          };
+          state.planConfig = nextCfg;
+          renderQuotaCard();
+          if (state.firebaseReady && db) {
+            try {
+              await setDoc(doc(db, "config", "plans"), nextCfg, { merge: true });
+              showToast("Configurações salvas no Firestore!", "success");
+            } catch (err) {
+              showToast("Salvo localmente (erro Firestore: " + err.message + ")", "warning");
+            }
+          } else {
+            showToast("Configurações aplicadas no modo preview!", "success");
+          }
+        });
+
+        const listEl = body.querySelector("#adminUsersList");
+        if (!state.allUsersAdmin.length) {
+          listEl.innerHTML = `<p class="text-xs text-zinc-500">Nenhum usuário encontrado na coleção users.</p>`;
+          return;
+        }
+
+        state.allUsersAdmin.forEach((u) => {
+          const uid = u.id || u.uid;
+          const usedCount = state.tracks.filter((t) => t.ownerId === uid).length;
+          const currentPlan = u.plan || "free";
+          const currentLimit = typeof u.audioLimit === "number" ? u.audioLimit : (state.planConfig[currentPlan] ?? 40);
+          const currentStatus = u.status || "active";
+
+          const row = document.createElement("div");
+          row.className = "p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/80 space-y-2";
+          row.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">${u.displayName || "Sem nome"} <span class="text-zinc-500 font-normal">(${usedCount} áudios)</span></div>
+                <div class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">${u.email || uid}</div>
+                ${u.lastPaymentId ? `<div class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 truncate">Último Pix Asaas: ${u.lastPaymentId}</div>` : ""}
+              </div>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${currentStatus === "suspended" ? "bg-rose-500/20 text-rose-500" : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"}">${currentStatus === "suspended" ? "Suspenso" : "Ativo"}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <select class="user-plan-select px-2 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs">
+                <option value="free" ${currentPlan === "free" ? "selected" : ""}>Grátis</option>
+                <option value="one_time" ${currentPlan === "one_time" ? "selected" : ""}>Pag. Único</option>
+                <option value="recurring" ${currentPlan === "recurring" ? "selected" : ""}>Recorrente</option>
+              </select>
+              <input type="number" min="0" value="${currentLimit}" class="user-limit-input px-2 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs" title="Limite de áudios" />
+              <select class="user-status-select px-2 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs">
+                <option value="active" ${currentStatus === "active" ? "selected" : ""}>Ativo</option>
+                <option value="suspended" ${currentStatus === "suspended" ? "selected" : ""}>Suspenso</option>
+              </select>
+            </div>
+            <button class="save-user-btn w-full py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold">Aplicar ao Usuário</button>
+          `;
+
+          const planSel = row.querySelector(".user-plan-select");
+          const limitInp = row.querySelector(".user-limit-input");
+          const statusSel = row.querySelector(".user-status-select");
+
+          planSel.addEventListener("change", () => {
+            const p = planSel.value;
+            limitInp.value = state.planConfig[p] ?? DEFAULT_PLAN_CONFIG[p] ?? 40;
+          });
+
+          row.querySelector(".save-user-btn").addEventListener("click", async () => {
+            const nextPlan = planSel.value;
+            const nextLimit = Math.max(0, Number(limitInp.value) || 0);
+            const nextStatus = statusSel.value;
+            try {
+              if (state.firebaseReady && db && uid !== "demo-user") {
+                await updateDoc(doc(db, "users", uid), {
+                  plan: nextPlan,
+                  audioLimit: nextLimit,
+                  status: nextStatus
+                });
+              }
+              u.plan = nextPlan;
+              u.audioLimit = nextLimit;
+              u.status = nextStatus;
+              if ((state.user && state.user.uid === uid) || uid === "demo-user") {
+                state.userProfile = { ...state.userProfile, plan: nextPlan, audioLimit: nextLimit, status: nextStatus };
+                renderQuotaCard();
+              }
+              showToast(`Atualizado: ${u.email || uid} (${PLAN_LABELS[nextPlan]}, ${nextLimit} áudios)`, "success");
+            } catch (err) {
+              showToast("Erro ao atualizar usuário: " + err.message, "error");
+            }
+          });
+
+          listEl.appendChild(row);
+        });
+      });
+    }
+
+    $("openMasterPanelBtn").addEventListener("click", openMasterPanel);
+
+    // =========================================================================
+    // 8. FOLDERS & AUDIO UPLOAD (CLOUDINARY + FIRESTORE + QUOTA GUARD)
+    // =========================================================================
+    function openFolderModal(existingFolder = null) {
+      openModal(existingFolder ? "Editar Pasta" : "Nova Pasta", (body) => {
+        body.innerHTML = `
+          <form id="folderForm" class="space-y-3">
+            <div>
+              <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Nome da Pasta</label>
+              <input id="folderNameInput" type="text" required value="${existingFolder?.name || ""}" placeholder="Ex: Beat Pack Vol. 1" class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Descrição</label>
+              <input id="folderDescInput" type="text" value="${existingFolder?.description || ""}" placeholder="Opcional" class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Visibilidade</label>
+              <select id="folderVisSelect" class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm">
+                <option value="public" ${existingFolder?.visibility !== "private" ? "selected" : ""}>Pública (compartilhável por link)</option>
+                <option value="private" ${existingFolder?.visibility === "private" ? "selected" : ""}>Privada</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2">
+              ${existingFolder ? `<button type="button" id="deleteFolderBtn" class="px-3 py-2 rounded-xl bg-rose-600/15 hover:bg-rose-600/25 text-rose-500 text-xs font-bold">Excluir Pasta</button>` : `<span></span>`}
+              <button type="submit" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold">Salvar Pasta</button>
+            </div>
+          </form>
+        `;
+
+        if (existingFolder) {
+          body.querySelector("#deleteFolderBtn").addEventListener("click", async () => {
+            if (state.firebaseReady && db && !existingFolder.id.startsWith("demo-")) {
+              await deleteDoc(doc(db, "folders", existingFolder.id));
+            } else {
+              state.folders = state.folders.filter((f) => f.id !== existingFolder.id);
+              renderAll();
+            }
+            if (state.navFilter === `folder:${existingFolder.id}`) state.navFilter = "all";
+            closeModal();
+            showToast("Pasta removida.", "info");
+          });
+        }
+
+        body.querySelector("#folderForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const name = body.querySelector("#folderNameInput").value.trim();
+          const description = body.querySelector("#folderDescInput").value.trim();
+          const visibility = body.querySelector("#folderVisSelect").value;
+          const uid = state.user?.uid || "demo-user";
+
+          if (existingFolder) {
+            if (state.firebaseReady && db && !existingFolder.id.startsWith("demo-")) {
+              await updateDoc(doc(db, "folders", existingFolder.id), { name, description, visibility });
+            } else {
+              existingFolder.name = name;
+              existingFolder.description = description;
+              existingFolder.visibility = visibility;
+              renderAll();
+            }
+            showToast("Pasta atualizada!", "success");
+          } else {
+            const payload = {
+              name,
+              description,
+              visibility,
+              ownerId: uid,
+              createdAt: state.firebaseReady ? serverTimestamp() : { seconds: Math.floor(Date.now() / 1000) }
+            };
+            if (state.firebaseReady && db && state.user) {
+              await addDoc(collection(db, "folders"), payload);
+            } else {
+              state.folders.unshift({ id: "demo-folder-" + Date.now(), ...payload });
+              renderAll();
+            }
+            showToast("Pasta criada!", "success");
+          }
+          closeModal();
+        });
+      });
+    }
+
+    function openUploadModal() {
+      const used = getUserTrackCount();
+      const limit = getEffectiveLimit(state.userProfile);
+      if (state.userProfile?.status === "suspended") {
+        showToast("Sua conta está suspensa no momento.", "error");
+        return;
+      }
+      if (used >= limit) {
+        openPlansModal(`Você atingiu o limite de ${limit} áudios do plano ${PLAN_LABELS[state.userProfile?.plan || "free"]}. Faça upgrade via Pix para liberar mais espaço.`);
+        return;
+      }
+
+      const folderOptions = state.folders
+        .map((f) => `<option value="${f.id}">${f.name}</option>`)
+        .join("");
+
+      openModal("Subir Novo Beat / Áudio", (body) => {
+        body.innerHTML = `
+          <form id="uploadTrackForm" class="space-y-3">
+            <div>
+              <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Arquivo de Áudio (MP3, WAV, OGG, M4A)</label>
+              <input id="trackFileInput" type="file" accept="audio/*" required class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-violet-600 file:text-white file:font-semibold hover:file:bg-violet-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Título da Faixa</label>
+              <input id="trackTitleInput" type="text" required placeholder="Ex: Night Runner" class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">BPM</label>
+                <input id="trackBpmInput" type="number" min="40" max="260" placeholder="140" class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Tom (Key)</label>
+                <input id="trackKeyInput" type="text" placeholder="Ex: Am, F#m" class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Pasta</label>
+                <select id="trackFolderSelect" class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm">
+                  <option value="">Sem pasta (Beat solto)</option>
+                  ${folderOptions}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Visibilidade</label>
+                <select id="trackVisSelect" class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm">
+                  <option value="public">Público</option>
+                  <option value="private">Privado</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Tags (separadas por vírgula)</label>
+              <input id="trackTagsInput" type="text" placeholder="trap, drill, melody" class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm" />
+            </div>
+            <button id="submitUploadBtn" type="submit" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition">
+              Enviar para o Vault (${used + 1}/${limit})
+            </button>
+          </form>
+        `;
+
+        const fileInput = body.querySelector("#trackFileInput");
+        const titleInput = body.querySelector("#trackTitleInput");
+        fileInput.addEventListener("change", () => {
+          const f = fileInput.files?.[0];
+          if (f && !titleInput.value.trim()) {
+            titleInput.value = f.name.replace(/\.[^/.]+$/, "");
+          }
+        });
+
+        body.querySelector("#uploadTrackForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const file = fileInput.files?.[0];
+          if (!file) return;
+
+          const submitBtn = body.querySelector("#submitUploadBtn");
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Enviando áudio para Cloudinary...";
+
+          try {
+            const fd = new FormData();
+            fd.append("file", file);
+            fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+            fd.append("resource_type", "auto");
+
+            const upRes = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`, {
+              method: "POST",
+              body: fd
+            });
+            const upData = await upRes.json();
+            if (!upRes.ok || !upData.secure_url) {
+              throw new Error(upData?.error?.message || "Falha no upload para o Cloudinary.");
+            }
+
+            const uid = state.user?.uid || "demo-user";
+            const trackDoc = {
+              title: titleInput.value.trim(),
+              bpm: Number(body.querySelector("#trackBpmInput").value) || null,
+              musicalKey: body.querySelector("#trackKeyInput").value.trim(),
+              folderId: body.querySelector("#trackFolderSelect").value,
+              visibility: body.querySelector("#trackVisSelect").value,
+              tags: body.querySelector("#trackTagsInput").value.split(",").map((t) => t.trim()).filter(Boolean),
+              audioUrl: upData.secure_url,
+              ownerId: uid,
+              ownerName: state.user?.displayName || state.user?.email?.split("@")[0] || "by.elcurse",
+              createdAt: state.firebaseReady ? serverTimestamp() : { seconds: Math.floor(Date.now() / 1000) }
+            };
+
+            if (state.firebaseReady && db && state.user) {
+              await addDoc(collection(db, "tracks"), trackDoc);
+            } else {
+              state.tracks.unshift({ id: "demo-track-" + Date.now(), ...trackDoc });
+              renderAll();
+            }
+
+            closeModal();
+            showToast("Beat enviado e salvo no Vault!", "success");
+          } catch (err) {
+            showToast("Erro no envio: " + err.message, "error");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Tentar novamente";
+          }
+        });
+      });
+    }
+
+    $("openUploadBtn").addEventListener("click", openUploadModal);
+    $("emptyUploadBtn").addEventListener("click", openUploadModal);
+    $("openNewFolderBtn").addEventListener("click", () => openFolderModal());
+    $("emptyFolderBtn").addEventListener("click", () => openFolderModal());
+
+    // =========================================================================
+    // 9. AUDIO PLAYER & WAVEFORM CONTROLS
+    // =========================================================================
+    const audioEl = $("audioElement");
+    const waveformBarsEl = $("waveformBars");
+    const BAR_COUNT = 44;
+
+    function buildWaveformBars() {
+      waveformBarsEl.innerHTML = "";
+      for (let i = 0; i < BAR_COUNT; i++) {
+        const bar = document.createElement("div");
+        const h = 25 + Math.round(Math.abs(Math.sin(i * 0.55) * 75));
+        bar.className = "wave-bar flex-1 rounded-full bg-zinc-300 dark:bg-zinc-700";
+        bar.style.height = `${h}%`;
+        waveformBarsEl.appendChild(bar);
+      }
+    }
+    buildWaveformBars();
+
+    waveformBarsEl.addEventListener("click", (e) => {
+      if (!audioEl.duration) return;
+      const rect = waveformBarsEl.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      audioEl.currentTime = ratio * audioEl.duration;
+    });
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function playTrack(track) {
+      if (!track?.audioUrl) return;
+      if (state.currentTrack?.id === track.id) {
+        if (audioEl.paused) {
+          audioEl.play();
+        } else {
+          audioEl.pause();
+        }
+        return;
+      }
+      state.currentTrack = track;
+      audioEl.src = track.audioUrl;
+      $("playerTitle").textContent = track.title;
+      $("playerMeta").textContent = [
+        track.bpm ? `${track.bpm} BPM` : null,
+        track.musicalKey || null,
+        track.ownerName || "by.elcurse"
+      ].filter(Boolean).join(" • ");
+
+      $("playPauseBtn").disabled = false;
+      $("seekSlider").disabled = false;
+      $("playerShareBtn").disabled = false;
+      $("playerDownloadBtn").href = track.audioUrl;
+      $("playerDownloadBtn").classList.remove("hidden");
+
+      audioEl.play().catch(() => {
+        showToast("Clique em Play para iniciar o áudio.", "info");
+      });
+      renderTracks();
+    }
+
+    $("playPauseBtn").addEventListener("click", () => {
+      if (!state.currentTrack) return;
+      if (audioEl.paused) audioEl.play();
+      else audioEl.pause();
+    });
+
+    audioEl.addEventListener("play", () => {
+      state.isPlaying = true;
+      $("playIcon").classList.add("hidden");
+      $("pauseIcon").classList.remove("hidden");
+      renderTracks();
+    });
+
+    audioEl.addEventListener("pause", () => {
+      state.isPlaying = false;
+      $("playIcon").classList.remove("hidden");
+      $("pauseIcon").classList.add("hidden");
+      renderTracks();
+    });
+
+    audioEl.addEventListener("timeupdate", () => {
+      const cur = audioEl.currentTime || 0;
+      const dur = audioEl.duration || 0;
+      $("currentTimeLabel").textContent = formatTime(cur);
+      $("durationLabel").textContent = formatTime(dur);
+      const pct = dur > 0 ? (cur / dur) * 100 : 0;
+      $("seekSlider").value = pct;
+
+      const activeIndex = Math.floor((pct / 100) * BAR_COUNT);
+      [...waveformBarsEl.children].forEach((bar, idx) => {
+        if (idx <= activeIndex) {
+          bar.className = "wave-bar flex-1 rounded-full bg-violet-500";
+        } else {
+          bar.className = "wave-bar flex-1 rounded-full bg-zinc-300 dark:bg-zinc-700";
+        }
+      });
+    });
+
+    $("seekSlider").addEventListener("input", (e) => {
+      if (!audioEl.duration) return;
+      audioEl.currentTime = (Number(e.target.value) / 100) * audioEl.duration;
+    });
+
+    $("volumeSlider").addEventListener("input", (e) => {
+      audioEl.volume = Number(e.target.value);
+    });
+
+    $("playerShareBtn").addEventListener("click", () => {
+      if (!state.currentTrack) return;
+      const url = new URL(window.location.href);
+      url.searchParams.set("track", state.currentTrack.id);
+      copyTextSafe(url.toString(), "Link da faixa copiado!");
+    });
+
+    // =========================================================================
+    // 10. RENDERING (QUOTA, SIDEBAR, FOLDERS, TRACKS)
+    // =========================================================================
+    function renderQuotaCard() {
+      const plan = state.userProfile?.plan || "free";
+      const used = getUserTrackCount();
+      const limit = getEffectiveLimit(state.userProfile);
+      const pct = Math.min(100, Math.round((used / Math.max(1, limit)) * 100));
+
+      $("planBadge").textContent = PLAN_LABELS[plan] || "Grátis";
+      $("quotaText").textContent = `${used} / ${limit}`;
+      $("quotaBar").style.width = `${pct}%`;
+      $("quotaSubtext").textContent = state.user
+        ? `Conta: ${state.user.email}`
+        : (state.demoMode ? "Preview local (40 slots)" : "Faça login para salvar");
+    }
+
+    function renderSidebar() {
+      const tracks = state.tracks;
+      $("countAll").textContent = tracks.length;
+      $("countLoose").textContent = tracks.filter((t) => !t.folderId).length;
+      $("countPublic").textContent = tracks.filter((t) => t.visibility !== "private").length;
+      $("countPrivate").textContent = tracks.filter((t) => t.visibility === "private").length;
+      $("folderCountLabel").textContent = state.folders.length;
+
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        const active = btn.dataset.nav === state.navFilter;
+        btn.className = active
+          ? "nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium bg-violet-600/15 text-violet-700 dark:text-violet-300 border border-violet-500/25"
+          : "nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900";
+      });
+
+      const list = $("sidebarFoldersList");
+      list.innerHTML = "";
+      state.folders.forEach((f) => {
+        const count = tracks.filter((t) => t.folderId === f.id).length;
+        const active = state.navFilter === `folder:${f.id}`;
+        const btn = document.createElement("button");
+        btn.className = active
+          ? "w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium bg-violet-600/15 text-violet-700 dark:text-violet-300 border border-violet-500/25"
+          : "w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900";
+        btn.innerHTML = `
+          <span class="truncate flex items-center gap-2">
+            <span>📁</span>
+            <span class="truncate">${f.name}</span>
+          </span>
+          <span class="text-xs text-zinc-500">${count}</span>
+        `;
+        btn.addEventListener("click", () => {
+          state.navFilter = `folder:${f.id}`;
+          closeMobileSidebar();
+          renderAll();
+        });
+        list.appendChild(btn);
+      });
+    }
+
+    function getFilteredTracks() {
+      let list = [...state.tracks];
+      const q = state.searchQuery.toLowerCase().trim();
+
+      if (state.navFilter === "loose") {
+        list = list.filter((t) => !t.folderId);
+      } else if (state.navFilter === "public") {
+        list = list.filter((t) => t.visibility !== "private");
+      } else if (state.navFilter === "private") {
+        list = list.filter((t) => t.visibility === "private");
+      } else if (state.navFilter.startsWith("folder:")) {
+        const fid = state.navFilter.slice(7);
+        list = list.filter((t) => t.folderId === fid);
+      }
+
+      if (q) {
+        list = list.filter((t) => {
+          const hay = [
+            t.title,
+            t.musicalKey,
+            t.bpm ? `${t.bpm} bpm` : "",
+            ...(Array.isArray(t.tags) ? t.tags : [])
+          ].join(" ").toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      list.sort((a, b) => {
+        if (state.sortBy === "title") return (a.title || "").localeCompare(b.title || "");
+        if (state.sortBy === "bpm") return (Number(a.bpm) || 999) - (Number(b.bpm) || 999);
+        const sa = a.createdAt?.seconds || 0;
+        const sb = b.createdAt?.seconds || 0;
+        return state.sortBy === "oldest" ? sa - sb : sb - sa;
+      });
+
+      return list;
+    }
+
+    function renderTracks() {
+      const filtered = getFilteredTracks();
+      $("tracksCountLabel").textContent = `${filtered.length} ${filtered.length === 1 ? "faixa" : "faixas"}`;
+
+      const container = $("tracksContainer");
+      container.className = state.viewMode === "list"
+        ? "flex flex-col gap-2.5"
+        : "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4";
+      container.innerHTML = "";
+
+      const activeFolder = state.navFilter.startsWith("folder:")
+        ? state.folders.find((f) => f.id === state.navFilter.slice(7))
+        : null;
+
+      if (activeFolder) {
+        $("pageTitle").textContent = activeFolder.name;
+        $("pageSubtitle").textContent = activeFolder.description || "Pasta do Vault";
+        $("activeFolderBadge").textContent = activeFolder.visibility === "private" ? "Privada" : "Pública";
+        $("activeFolderBadge").classList.remove("hidden");
+        $("editFolderBtn").classList.remove("hidden");
+        $("editFolderBtn").classList.add("inline-flex");
+        $("shareViewBtn").classList.remove("hidden");
+        $("shareViewBtn").classList.add("inline-flex");
+      } else {
+        const titles = {
+          all: "Todos os Áudios",
+          loose: "Beats Soltos",
+          public: "Áudios Públicos",
+          private: "Áudios Privados"
+        };
+        $("pageTitle").textContent = titles[state.navFilter] || "Todos os Áudios";
+        $("pageSubtitle").textContent = "Seu cofre de beats, demos e pastas sincronizado na nuvem.";
+        $("activeFolderBadge").classList.add("hidden");
+        $("editFolderBtn").classList.add("hidden");
+        $("shareViewBtn").classList.add("hidden");
+      }
+
+      // Show folder cards on main "all" view
+      if (state.navFilter === "all" && state.folders.length > 0 && !state.searchQuery) {
+        $("foldersSection").classList.remove("hidden");
+        const fc = $("foldersContainer");
+        fc.innerHTML = "";
+        state.folders.forEach((f) => {
+          const count = state.tracks.filter((t) => t.folderId === f.id).length;
+          const card = document.createElement("div");
+          card.className = "p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 hover:border-violet-500/40 cursor-pointer transition flex items-center justify-between gap-3";
+          card.innerHTML = `
+            <div class="min-w-0">
+              <div class="font-bold text-sm truncate flex items-center gap-2">
+                <span>📁</span>
+                <span class="truncate">${f.name}</span>
+              </div>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">${f.description || `${count} faixas`}</p>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-zinc-200 dark:bg-zinc-800 shrink-0">${count}</span>
+          `;
+          card.addEventListener("click", () => {
+            state.navFilter = `folder:${f.id}`;
+            renderAll();
+          });
+          fc.appendChild(card);
+        });
+      } else {
+        $("foldersSection").classList.add("hidden");
+      }
+
+      if (!filtered.length && (state.navFilter !== "all" || !state.folders.length)) {
+        $("emptyState").classList.remove("hidden");
+      } else {
+        $("emptyState").classList.add("hidden");
+      }
+
+      filtered.forEach((track) => {
+        const isCurrent = state.currentTrack?.id === track.id;
+        const isPlayingThis = isCurrent && state.isPlaying;
+        const folderObj = state.folders.find((f) => f.id === track.folderId);
+        const tagsHtml = (track.tags || [])
+          .slice(0, 3)
+          .map((tg) => `<span class="text-[10px] px-2 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">#${tg}</span>`)
+          .join("");
+
+        const card = document.createElement("div");
+        card.className = `rounded-2xl border ${isCurrent ? "border-violet-500 bg-violet-500/10" : "border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 hover:border-zinc-300 dark:hover:border-zinc-700"} p-4 transition flex ${state.viewMode === "list" ? "items-center justify-between gap-4" : "flex-col justify-between gap-3"}`;
+
+        card.innerHTML = `
+          <div class="flex items-start gap-3 min-w-0">
+            <button class="track-play-btn w-10 h-10 rounded-xl ${isPlayingThis ? "bg-violet-500 text-white" : "bg-violet-600/15 text-violet-600 dark:text-violet-300 hover:bg-violet-600 hover:text-white"} flex items-center justify-center shrink-0 transition">
+              ${isPlayingThis
+                ? `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`
+                : `<svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`}
+            </button>
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-sm truncate">${track.title}</div>
+              <div class="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
+                ${[track.bpm ? `${track.bpm} BPM` : null, track.musicalKey || null, folderObj ? `📁 ${folderObj.name}` : "Beat solto"].filter(Boolean).join(" • ")}
+              </div>
+              ${tagsHtml ? `<div class="flex flex-wrap gap-1 mt-2">${tagsHtml}</div>` : ""}
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-1.5 shrink-0">
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${track.visibility === "private" ? "bg-amber-500/15 text-amber-600 dark:text-amber-300" : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"}">
+              ${track.visibility === "private" ? "Privado" : "Público"}
+            </span>
+            <button class="track-share-btn p-1.5 rounded-lg hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500" title="Copiar link">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            </button>
+            <button class="track-del-btn p-1.5 rounded-lg hover:bg-rose-500/15 text-zinc-500 hover:text-rose-500" title="Excluir faixa">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+        `;
+
+        card.querySelector(".track-play-btn").addEventListener("click", () => playTrack(track));
+        card.querySelector(".track-share-btn").addEventListener("click", () => {
+          const url = new URL(window.location.href);
+          url.searchParams.set("track", track.id);
+          copyTextSafe(url.toString(), "Link da faixa copiado!");
+        });
+        card.querySelector(".track-del-btn").addEventListener("click", async () => {
+          if (state.firebaseReady && db && !track.id.startsWith("demo-")) {
+            await deleteDoc(doc(db, "tracks", track.id));
+          } else {
+            state.tracks = state.tracks.filter((t) => t.id !== track.id);
+            renderAll();
+          }
+          showToast("Faixa removida do vault.", "info");
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      renderQuotaCard();
+      renderSidebar();
+      renderTracks();
+    }
+
+    // =========================================================================
+    // 11. NAVIGATION, THEME & RESPONSIVE EVENTS
+    // =========================================================================
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.navFilter = btn.dataset.nav;
+        closeMobileSidebar();
+        renderAll();
+      });
+    });
+
+    $("editFolderBtn").addEventListener("click", () => {
+      if (!state.navFilter.startsWith("folder:")) return;
+      const folder = state.folders.find((f) => f.id === state.navFilter.slice(7));
+      if (folder) openFolderModal(folder);
+    });
+
+    $("shareViewBtn").addEventListener("click", () => {
+      const url = new URL(window.location.href);
+      if (state.navFilter.startsWith("folder:")) {
+        url.searchParams.set("folder", state.navFilter.slice(7));
+      }
+      copyTextSafe(url.toString(), "Link da pasta copiado!");
+    });
+
+    $("searchInput").addEventListener("input", (e) => {
+      state.searchQuery = e.target.value;
+      $("mobileSearchInput").value = e.target.value;
+      renderTracks();
+    });
+
+    $("mobileSearchInput").addEventListener("input", (e) => {
+      state.searchQuery = e.target.value;
+      $("searchInput").value = e.target.value;
+      renderTracks();
+    });
+
+    $("sortSelect").addEventListener("change", (e) => {
+      state.sortBy = e.target.value;
+      renderTracks();
+    });
+
+    $("gridViewBtn").addEventListener("click", () => {
+      state.viewMode = "grid";
+      $("gridViewBtn").className = "p-2 rounded-lg bg-white dark:bg-zinc-800 shadow-sm";
+      $("listViewBtn").className = "p-2 rounded-lg text-zinc-500 dark:text-zinc-400";
+      renderTracks();
+    });
+
+    $("listViewBtn").addEventListener("click", () => {
+      state.viewMode = "list";
+      $("listViewBtn").className = "p-2 rounded-lg bg-white dark:bg-zinc-800 shadow-sm";
+      $("gridViewBtn").className = "p-2 rounded-lg text-zinc-500 dark:text-zinc-400";
+      renderTracks();
+    });
+
+    // Dark / Light Theme
+    function applyTheme(dark) {
+      const html = document.documentElement;
+      if (dark) {
+        html.classList.add("dark");
+        document.body.className = "bg-zinc-950 text-zinc-100 antialiased selection:bg-violet-600 selection:text-white transition-colors duration-200";
+        $("sunIcon").classList.remove("hidden");
+        $("moonIcon").classList.add("hidden");
+      } else {
+        html.classList.remove("dark");
+        document.body.className = "bg-white text-zinc-900 antialiased selection:bg-violet-600 selection:text-white transition-colors duration-200";
+        $("sunIcon").classList.add("hidden");
+        $("moonIcon").classList.remove("hidden");
+      }
+    }
+
+    let isDark = true;
+    applyTheme(isDark);
+    $("themeToggleBtn").addEventListener("click", () => {
+      isDark = !isDark;
+      applyTheme(isDark);
+    });
+
+    // Mobile Sidebar
+    function closeMobileSidebar() {
+      $("sidebar").classList.add("-translate-x-full");
+      $("sidebarBackdrop").classList.add("hidden");
+    }
+
+    $("mobileMenuBtn").addEventListener("click", () => {
+      $("sidebar").classList.remove("-translate-x-full");
+      $("sidebarBackdrop").classList.remove("hidden");
+    });
+
+    $("sidebarBackdrop").addEventListener("click", closeMobileSidebar);
+    $("dismissEnvNoticeBtn").addEventListener("click", () => {
+      $("envNoticeBanner").classList.add("hidden");
+    });
+
+    // =========================================================================
+    // 12. BOOTSTRAP APPLICATION
+    // =========================================================================
+    initFirebaseSafe();
+    syncMasterModeUI();
+    renderAuthArea();
+    loadPlanConfig();
+    bindRealtimeData();
+
+    if (state.firebaseReady && auth) {
+      getRedirectResult(auth).catch(() => {});
+      onAuthStateChanged(auth, async (user) => {
+        state.user = user || null;
+        renderAuthArea();
+        if (user) {
+          await ensureUserProfile(user);
+        } else {
+          state.userProfile = {
+            uid: "demo-user",
+            email: "",
+            displayName: "Visitante",
+            plan: "free",
+            audioLimit: state.planConfig.free,
+            status: "active"
+          };
+          renderQuotaCard();
+        }
+      });
+    }
+
+    // Handle deep links (?folder=... or ?track=...)
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("folder")) {
+      state.navFilter = `folder:${params.get("folder")}`;
+    }
+  </script>
+</body>
+</html>
